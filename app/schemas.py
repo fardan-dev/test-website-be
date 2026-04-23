@@ -1,10 +1,19 @@
 from datetime import datetime
+from enum import Enum
 from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
 JobType = Literal["full_time", "part_time", "remote"]
 UserRole = Literal["job_seeker", "employer"]
+
+
+class LocationFilter(str, Enum):
+    """Predefined location values accepted by the jobs filter."""
+
+    jakarta = "Jakarta"
+    bogor = "Bogor"
+    depok = "Depok"
 
 
 class UserPublic(BaseModel):
