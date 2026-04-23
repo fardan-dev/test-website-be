@@ -20,6 +20,7 @@ from app.schemas import (
     JobCreate,
     JobOut,
     JobUpdate,
+    LocationFilter,
     LoginBody,
     RegisterBody,
     UserPublic,
@@ -115,7 +116,7 @@ def _jobs_base_query() -> Select[tuple[Job, str | None]]:
 @app.get("/jobs", response_model=list[JobOut])
 def list_jobs(
     q: str | None = None,
-    location: str | None = None,
+    location: LocationFilter | None = None,
     job_type: str | None = None,
     db: Session = Depends(get_db),
 ):
@@ -123,8 +124,8 @@ def list_jobs(
     if q and q.strip():
         term = f"%{q.strip()}%"
         stmt = stmt.where(or_(Job.title.ilike(term), Job.description.ilike(term)))
-    if location and location.strip():
-        stmt = stmt.where(Job.location.ilike(f"%{location.strip()}%"))
+    if location is not None:
+        stmt = stmt.where(Job.location.ilike(f"%{location.value}%"))
     if job_type and job_type.strip():
         stmt = stmt.where(Job.job_type == job_type.strip())
     stmt = stmt.order_by(Job.created_at.desc())
